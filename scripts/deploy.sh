@@ -36,13 +36,13 @@ flock -n 9 || { echo 'Another Grind Recall deployment is running.' >&2; exit 1; 
 previous=$(readlink "$base/current")
 include='    include /var/www/grind-recall/current/nginx/timer-grind.conf;'
 if ! grep -Fxq "$include" "$timer"; then
-  awk -v include="$include" '
+  awk -v include_line="$include" '
     $0 == "    # Grind Recall static application" {
       if ((getline line) < 1 || line !~ /^    location = \/grind /) exit 1
       if ((getline line) < 1 || line != "    location ^~ /grind/ {") exit 1
       while ((getline line) > 0 && line != "    }") {}
       if (line != "    }") exit 1
-      print include
+      print include_line
       replaced++
       next
     }
