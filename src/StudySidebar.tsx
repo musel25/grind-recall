@@ -81,7 +81,7 @@ export function StudySidebar({
         })}
       </nav>
       <div className="sidebar-bottom">
-        <a href="/week">
+        <a href="https://timer.musel.dev/week">
           Back to Timer <ArrowUpRight size={13} />
         </a>
         <ShieldCheck size={17} />

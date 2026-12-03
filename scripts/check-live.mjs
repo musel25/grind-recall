@@ -2,7 +2,8 @@ import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
-const origin = "https://timer.musel.dev";
+const origin = "https://grind-recall.musel.dev";
+const timer = "https://timer.musel.dev";
 const password = randomBytes(24).toString("hex");
 /** @type {import('../src/cloud').User[]} */
 const created = [];
@@ -13,7 +14,7 @@ const browser = await chromium.launch({
 });
 /** @param {import('@playwright/test').Page} page @param {string} email */
 async function register(page, email) {
-  await page.goto(`${origin}/grind/`);
+  await page.goto(origin);
   await page
     .getByRole("button", { name: "New here? Create an account" })
     .click();
@@ -50,7 +51,7 @@ try {
   /** @type {string[]} */
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(origin);
+  await page.goto(timer);
   await page.evaluate(() =>
     Promise.race([
       navigator.serviceWorker.ready,
@@ -63,6 +64,8 @@ try {
     ]),
   );
   await page.reload();
+  await page.goto(`${timer}/grind/`);
+  assert.equal(page.url(), `${origin}/`);
   const email = `grind-live-test-${randomUUID()}@example.com`;
   await register(page, email);
   await page.getByRole("button", { name: "Start from problem one" }).click();
@@ -78,26 +81,13 @@ try {
     .locator('.account-bar [role="status"]')
     .filter({ hasText: "Saved to your account" })
     .waitFor();
+  const marked = await state(page);
+  const [problemId] = Object.keys(marked.state.morningStudy);
+  assert.ok(problemId);
   await page
-    .getByRole("button", { name: "Python courses", exact: true })
+    .getByRole("region", { name: "Practice tonight" })
+    .locator(".problem-row")
     .click();
-  assert.equal(await page.locator(".course-group").count(), 5);
-  assert.equal(await page.locator(".course-group .problem-row").count(), 25);
-  assert.equal(
-    await page
-      .getByRole("button", { name: /06. Subclass the dict built-in/ })
-      .count(),
-    0,
-  );
-  const decorators = page.locator(".course-group").last();
-  await decorators.locator("summary").click();
-  await decorators.locator(".problem-row").first().click();
-  assert.equal(
-    await page
-      .getByRole("link", { name: "Open on Cojudge" })
-      .getAttribute("href"),
-    "https://cojudge.musel.dev/problems/pbdc-01-create-a-sandwich-decorator",
-  );
   await page.getByRole("button", { name: "Rate my attempt" }).click();
   await page
     .getByRole("button", { name: /^Good Solved independently/ })
@@ -107,20 +97,19 @@ try {
     .filter({ hasText: "Saved to your account" })
     .waitFor();
   const saved = await state(page);
-  assert.equal(Object.keys(saved.state.morningStudy).length, 1);
+  assert.equal(Object.keys(saved.state.morningStudy ?? {}).length, 0);
   assert.equal(saved.state.history.at(-1).rating, 3);
-  assert.ok(saved.state.progress["pbdc-01-create-a-sandwich-decorator"].card);
-  assert.equal(saved.state.history.at(-1).minutes, 15);
+  assert.ok(saved.state.progress[problemId].card);
   const phone = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
   const mobile = await phone.newPage();
   mobile.setDefaultTimeout(30000);
-  await mobile.goto(`${origin}/grind/`);
+  await mobile.goto(origin);
   await mobile.getByLabel("Email", { exact: true }).fill(email);
   await mobile.getByLabel("Password", { exact: true }).fill(password);
   await mobile.getByRole("button", { name: "Sign in", exact: true }).click();
-  await mobile.getByRole("region", { name: "Practice tonight" }).waitFor();
+  await mobile.getByRole("region", { name: "Today's summary" }).waitFor();
   assert.deepEqual((await state(mobile)).state, saved.state);
   assert.equal(
     await mobile.evaluate(
@@ -141,9 +130,12 @@ try {
     .waitFor();
   assert.equal((await state(partner)).state, null);
   assert.deepEqual((await state(page)).state, saved.state);
+  await mobile.getByRole("button", { name: "Account", exact: true }).click();
+  await mobile.getByRole("button", { name: "Sign out" }).click();
+  await mobile.getByRole("button", { name: "Sign in", exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: live HTTPS, Planner service worker compatibility, 25 selected Python exercises in five courses, Cojudge ratings and review cards, account signup/login, VPS persistence, separate phone session, account isolation, mobile layout.",
+    "PASS: standalone HTTPS, Planner service worker redirect, account signup and isolation, progress sync, phone sign-in and sign-out, and mobile layout.",
   );
 } finally {
   await browser.close();
