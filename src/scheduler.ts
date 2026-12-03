@@ -1,12 +1,13 @@
 import { createEmptyCard, fsrs, type Grade } from "ts-fsrs";
 import { activeProblems, problems as catalog } from "./catalog";
 import type { StoredCard, StudyState, Problem, Settings } from "./types";
-const engine = fsrs({
-  request_retention: 0.9,
+const reviewOptions = {
   enable_fuzz: false,
   enable_short_term: false,
   maximum_interval: 365,
-});
+};
+const engine = fsrs({ ...reviewOptions, request_retention: 0.9 });
+const beginnerEngine = fsrs({ ...reviewOptions, request_retention: 0.95 });
 const DAY = 86400000;
 export function addDays(day: string, n: number) {
   return new Date(Date.parse(day + "T12:00:00Z") + n * DAY)
@@ -152,7 +153,11 @@ export function nextReview(
           : undefined,
       }
     : createEmptyCard(now);
-  const result = engine.next(card, now, rating as Grade).card;
+  const scheduler =
+    state?.settings.curriculum === "grind-75-beginner"
+      ? beginnerEngine
+      : engine;
+  const result = scheduler.next(card, now, rating as Grade).card;
   // Coding practice is day-based. Lapses get a next-study-day retry;
   // stability/difficulty still come from FSRS, not a reset to an empty card.
   const interval = rating === 1 ? 1 : Math.max(1, result.scheduled_days);
@@ -243,6 +248,7 @@ export function scheduledReviews(s: StudyState, day: string): Problem[] {
 // Alternate the two first-pass tracks. Reconstruct today's candidates before
 // removing today's completions so an early finish never adds replacement work.
 function learningOrder(problems: Problem[], state: StudyState, day: string) {
+  if (state.settings.curriculum === "grind-75-beginner") return problems;
   const algorithms = problems.filter((p) => !p.course);
   const courses = problems.filter((p) => !!p.course);
   const activeIds = new Set(activeProblems(state).map((p) => p.id));
@@ -355,7 +361,9 @@ export function dailyPlan(s: StudyState, day: string) {
     .filter((a) => !a.wasNew && !isExtraReviewAttempt(s, a))
     .reduce((total, a) => {
       // History can include exercises that have since left the active plan.
-      const p = catalog.find((p) => p.id === a.problemId)!;
+      const p =
+        problems.find((p) => p.id === a.problemId) ??
+        catalog.find((p) => p.id === a.problemId)!;
       return total + Math.round(p.minutes * s.settings.reviewMultiplier);
     }, 0);
   let room = Math.max(

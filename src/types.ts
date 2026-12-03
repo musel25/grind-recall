@@ -37,7 +37,8 @@ export type Attempt = {
   wasNew: boolean;
   previous: Progress | null;
 };
-export type Curriculum = "python-next-steps" | "python-assessments";
+export type Curriculum =
+  "grind-75-beginner" | "python-next-steps" | "python-assessments";
 export type Settings = {
   curriculum?: Curriculum;
   planMode?: "time" | "deadline";

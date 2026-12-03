@@ -50,7 +50,7 @@ export function ProblemList({
           grouped across your {groups.length}-week plan by estimated effort.
           This is your roadmap; Today accounts for reviews and study breaks.{" "}
           {curriculum
-            ? `Practice ${curriculum.title} on Cojudge.`
+            ? `Practice ${curriculum.title} on ${curriculum.source}.`
             : "Includes 75 Grind problems and your practiced LeetCode extras."}
         </p>
       </div>

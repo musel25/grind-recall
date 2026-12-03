@@ -24,7 +24,7 @@ export function initialState(
       ...(curriculum ? { curriculum } : {}),
       startDate: day,
       weeks: 15,
-      hours: 10,
+      hours: curriculum === "grind-75-beginner" ? 7 : 10,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       reviewMultiplier: 1,
     },
