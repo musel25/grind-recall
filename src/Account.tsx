@@ -4,6 +4,15 @@ import App from "./App";
 import { CloudStore, request, type User } from "./cloud";
 import { downloadBackup, loadState, STORAGE_KEY } from "./storage";
 
+function BrowserRecoveryLink() {
+  if (location.hostname !== "grind-recall.musel.dev") return null;
+  return (
+    <a className="text-button" href="https://timer.musel.dev/grind/recovery/">
+      Recover browser progress
+    </a>
+  );
+}
+
 export default function Account() {
   const [session, setSession] = useState<{
     user: User;
@@ -56,7 +65,7 @@ export default function Account() {
   return (
     <main className="account-page">
       <section className="account-card">
-        <a className="brand" href="/grind/">
+        <a className="brand" href={import.meta.env.BASE_URL}>
           <Repeat2 />
           Grind Recall
         </a>
@@ -145,10 +154,9 @@ export default function Account() {
           </form>
         )}
         <p className="hint">
-          Already use Planner? Use the same email and password. Your existing
-          Grind progress stays in this browser until you choose to save it to
-          your account.
+          Already use Planner? Use the same email and password.
         </p>
+        <BrowserRecoveryLink />
         {error && (
           <p role="alert" className="notice">
             {error}
@@ -269,6 +277,7 @@ function SignedIn({
               Original browser backup
             </button>
           )}
+          <BrowserRecoveryLink />
           <button
             className="text-button"
             onClick={() => void store.sync()}
