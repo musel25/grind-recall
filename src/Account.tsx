@@ -78,10 +78,15 @@ export default function Account() {
               setBusy(true);
               setError("");
               const data = new FormData(e.currentTarget);
+              const identifier = String(data.get("email") ?? "").trim();
+              const email =
+                !register && /^[a-z][a-z0-9_-]{0,31}$/i.test(identifier)
+                  ? `${identifier}@grind-recall.test`
+                  : identifier;
               try {
                 const { user } = await request(
                   register ? "register" : "login",
-                  { email: data.get("email"), password: data.get("password") },
+                  { email, password: data.get("password") },
                 );
                 await open(user);
               } catch (e) {
@@ -89,7 +94,8 @@ export default function Account() {
                 setError(
                   (
                     {
-                      invalid_credentials: "Email or password is incorrect.",
+                      invalid_credentials:
+                        "Email, username, or password is incorrect.",
                       account_exists:
                         "That email already has an account. Sign in instead.",
                       try_later:
@@ -106,11 +112,14 @@ export default function Account() {
             }}
           >
             <label>
-              Email
+              {register ? "Email" : "Email or username"}
               <input
                 name="email"
-                type="email"
+                type={register ? "email" : "text"}
                 autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 required
                 maxLength={254}
               />
