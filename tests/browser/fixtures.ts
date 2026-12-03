@@ -74,7 +74,7 @@ export const test = base.extend<{ studyServer: string }>({
         const address = vite.httpServer!.address();
         if (!address || typeof address === "string")
           throw Error("No test app port assigned.");
-        await use(`http://127.0.0.1:${address.port}/grind/`);
+        await use(`http://127.0.0.1:${address.port}/`);
       } finally {
         await vite?.close();
         if (api.exitCode === null && api.signalCode === null) {

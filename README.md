@@ -16,7 +16,7 @@ Use Node 22.21.0, as recorded in `.nvmrc`. Read [AGENTS.md](AGENTS.md) for proje
 ```sh
 npm ci
 npm run dev
-# http://localhost:5173/grind/
+# http://localhost:5173/
 ```
 
 ```sh
@@ -48,19 +48,21 @@ Today shows active attempts done, work left in the current list, and practice ti
 
 ## Deployment
 
-Production: https://timer.musel.dev/grind/
+Production is at [grind-recall.musel.dev](https://grind-recall.musel.dev/). Old Timer bookmarks redirect to the new address.
 
-When deployment is requested, `./scripts/deploy.sh` requires a clean checkout and fetches the upstream branch to verify that its commit matches `HEAD`. It runs `npm ci` and `npm run check`, uploads a versioned static release to the `my-vps` SSH host, installs an isolated nginx location on the existing HTTPS vhost, validates nginx, and checks the page plus existing timer API health. A missing upstream, unpushed commit, or newer remote commit stops deployment before building or uploading. The Timer backend must be deployed first with its own `./deploy.sh`; Grind uses `/api/grind/` on the same origin and needs no additional public port.
+When deployment is requested, `./scripts/deploy.sh` requires a clean checkout and checks that `HEAD` matches the upstream branch. It runs `npm ci` and `npm run check`, builds the main and recovery pages, and uploads a versioned release to `my-vps`. The script uses the existing DNS record, HTTPS certificate, and enabled nginx sites. It checks both pages, the old URL redirect, and API responses after the nginx reload. It restores the previous release and nginx configuration if a deployment check fails. The Grind API and account database run in the Timer backend on the same VPS.
 
-Releases: `/var/www/grind-recall/releases/<git-sha>`, active symlink: `/var/www/grind-recall/current`. To roll back, point `current` to a previous release with an atomic symlink replacement; nginx need not restart. Nginx config backups are beside the existing vhost, named `timer.musel.dev.grind-backup-<sha>`.
+The active symlink is `/var/www/grind-recall/current`. Releases are in `/var/www/grind-recall/releases/<git-sha>`. Use the previous release and the nginx backup paths printed by the deploy script to roll back. Restore both nginx configurations from that backup, replace `current` with a symlink to the previous release, then run `sudo nginx -t` before reloading nginx.
 
 ## Attribution
 
 Problem list, supplied difficulty classifications and time estimates: [Grind 75 by Tech Interview Handbook](https://www.techinterviewhandbook.org/grind75/?weeks=15&hours=10). Bloomberg membership: the user-supplied snapshot of liquidslr/leetcode-company-wise-problems, Bloomberg/1. Thirty Days.csv; recorded frequencies are historical and do not determine learning order. Individual problem statements remain on LeetCode. Scheduling library: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs).
 
-### Shared-origin compatibility
+### Browser recovery after the move
 
-The Planner service worker must exclude `/grind/` from its navigation fallback. This is configured in the timer repository (`client/vite.config.ts`, commit `871da52`) and deployed. `npm run test:live` checks the live app after first installing Planner’s service worker, then verifies account creation, VPS saving, phone sign-in, isolation and mobile layout. It creates two temporary accounts and deletes those exact test accounts over SSH afterward.
+Sign in at the new address with your existing email and password. Progress already saved to your account loads from the VPS. For progress saved only in the old browser, open the [recovery page](https://timer.musel.dev/grind/recovery/) in the same browser and browser profile. Sign in there if needed. Use **Save existing progress to my account**, **Sync now**, or the recovery options shown on that page. Wait for **Saved to your account** before you open or refresh the new address.
+
+The Planner service worker excludes `/grind/` from its navigation fallback. `npm run test:live` verifies the redirect with that worker active, then checks account creation, progress sync, phone sign-in, sign-out, and isolation. It creates two temporary accounts and deletes those exact accounts over SSH afterward.
 
 ## Flexible days and study breaks
 

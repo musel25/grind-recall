@@ -17,12 +17,12 @@ const { serve } = requireTimer("@hono/node-server");
 const { migrate, sqlite } = await import(
   pathToFileURL(join(timerPath, "server/src/db.ts")).href
 );
-const { grind } = await import(
-  pathToFileURL(join(timerPath, "server/src/grind.ts")).href
+const { api } = await import(
+  pathToFileURL(join(timerPath, "server/src/api.ts")).href
 );
 migrate();
 const app = new Hono();
-app.route("/api/grind", grind);
+app.route("/api", api);
 const server = serve(
   { fetch: app.fetch, hostname: "127.0.0.1", port: 0 },
   /** @param {{port:number}} info */ (info) => {
