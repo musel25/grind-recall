@@ -33,6 +33,33 @@ export async function request(path: string, body?: unknown) {
     );
   return res.json();
 }
+const SHORT_USERNAME = /^[a-z][a-z0-9_-]{0,31}$/i;
+export function loginIdentifiers(identifier: string): string[] {
+  const trimmed = identifier.trim();
+  return SHORT_USERNAME.test(trimmed)
+    ? [trimmed, `${trimmed}@grind-recall.test`]
+    : [trimmed];
+}
+export async function signIn(
+  identifier: string,
+  password: string,
+  fetcher: Request = request,
+): Promise<{ user: User }> {
+  const candidates = loginIdentifiers(identifier);
+  let lastError: unknown;
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      return await fetcher("login", { email: candidates[i], password });
+    } catch (error) {
+      lastError = error;
+      const isLast = i === candidates.length - 1;
+      if (isLast || (error as Error).message !== "invalid_credentials") {
+        throw error;
+      }
+    }
+  }
+  throw lastError;
+}
 export class CloudStore {
   readonly key: string;
   private raw: string | null;

@@ -38,6 +38,47 @@ test("a learner can sign in with a provisioned short username", async ({
   ).toBeVisible({ timeout: 3000 });
   expect((await serverState(page)).accountId).toBe(user.id);
 });
+test("an existing bare username signs in without appending the provisioned domain", async ({
+  page,
+}) => {
+  const registration = await page.request.post("/api/grind/register", {
+    data: { email: "owner@example.com", password },
+  });
+  expect(registration.status()).toBe(201);
+  const { user } = await registration.json();
+  await page.context().clearCookies();
+  const attempts: string[] = [];
+  await page.route("**/api/grind/login*", async (route) => {
+    const body = route.request().postDataJSON() as {
+      email: string;
+      password: string;
+    };
+    attempts.push(body.email);
+    if (body.email !== "owner") {
+      await route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "invalid_credentials" }),
+      });
+      return;
+    }
+    await route.continue({
+      postData: JSON.stringify({
+        email: "owner@example.com",
+        password: body.password,
+      }),
+    });
+  });
+  await page.goto("./");
+  await page.getByLabel(/^Email/).fill("owner");
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Start from problem one" }),
+  ).toBeVisible({ timeout: 3000 });
+  expect(attempts).toEqual(["owner"]);
+  expect((await serverState(page)).accountId).toBe(user.id);
+});
 
 test("migrates the original plan unchanged, syncs to a phone, and isolates a second account", async ({
   page,

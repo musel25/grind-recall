@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CloudStore } from "../src/cloud";
+import { CloudStore, loginIdentifiers, signIn } from "../src/cloud";
 import { initialState, markMorningStudy } from "../src/model";
 function setup() {
   const values = new Map<string, string>();
@@ -281,4 +281,70 @@ test("recovering old-tab attempts preserves newer account settings and planning"
   assert.equal(t.remote().state.settings.hours, 7);
   assert.deepEqual(t.remote().state.planning.breaks, ["2026-10-20"]);
   assert.equal(Object.keys(t.remote().state.progress).length, 19);
+});
+test("signIn tries exact short username first, then falls back to provisioned domain", async () => {
+  assert.deepEqual(loginIdentifiers(" musel "), [
+    "musel",
+    "musel@grind-recall.test",
+  ]);
+  assert.deepEqual(loginIdentifiers(" marie@example.com "), [
+    "marie@example.com",
+  ]);
+
+  const directCalls: Array<{ path: string; body: any }> = [];
+  const direct = await signIn("musel", "secret", async (path, body) => {
+    directCalls.push({ path, body });
+    return { user: { id: "u1", email: "musel" } };
+  });
+  assert.deepEqual(direct, { user: { id: "u1", email: "musel" } });
+  assert.deepEqual(directCalls, [
+    { path: "login", body: { email: "musel", password: "secret" } },
+  ]);
+
+  const fallbackCalls: string[] = [];
+  const fallback = await signIn("hiram", "secret", async (_path, body: any) => {
+    fallbackCalls.push(body.email);
+    if (body.email === "hiram") throw Error("invalid_credentials");
+    return { user: { id: "u2", email: "hiram@grind-recall.test" } };
+  });
+  assert.deepEqual(fallback, {
+    user: { id: "u2", email: "hiram@grind-recall.test" },
+  });
+  assert.deepEqual(fallbackCalls, ["hiram", "hiram@grind-recall.test"]);
+
+  const rateLimitedCalls: string[] = [];
+  await assert.rejects(
+    () =>
+      signIn("musel", "secret", async (_path, body: any) => {
+        rateLimitedCalls.push(body.email);
+        throw Error("try_later");
+      }),
+    /try_later/,
+  );
+  assert.deepEqual(rateLimitedCalls, ["musel"]);
+
+  const emailCalls: string[] = [];
+  const byEmail = await signIn(
+    "marie@example.com",
+    "secret",
+    async (_path, body: any) => {
+      emailCalls.push(body.email);
+      return { user: { id: "u3", email: "marie@example.com" } };
+    },
+  );
+  assert.deepEqual(byEmail, {
+    user: { id: "u3", email: "marie@example.com" },
+  });
+  assert.deepEqual(emailCalls, ["marie@example.com"]);
+
+  const failedCalls: string[] = [];
+  await assert.rejects(
+    () =>
+      signIn("unknown", "wrong", async (_path, body: any) => {
+        failedCalls.push(body.email);
+        throw Error("invalid_credentials");
+      }),
+    /invalid_credentials/,
+  );
+  assert.deepEqual(failedCalls, ["unknown", "unknown@grind-recall.test"]);
 });

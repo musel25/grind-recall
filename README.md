@@ -92,7 +92,7 @@ Coming up lists known reviews. Select an upcoming day and use the plus button be
 
 ## Account sync and migration
 
-Open Grind first in the browser with your existing progress. Use your Planner login, then choose **Save existing progress to my account**. The old `grind-recall:v1` value is never overwritten or removed. On your phone, sign in to the same account. A partner should create their own account and start fresh; do not import your browser progress into their account. If you received a short username, enter it in **Email or username**. Grind Recall recognizes a short username for an account provisioned under `grind-recall.test`.
+Open Grind first in the browser with your existing progress. Use your Planner login, then choose **Save existing progress to my account**. The old `grind-recall:v1` value is never overwritten or removed. On your phone, sign in to the same account. A partner should create their own account and start fresh; do not import your browser progress into their account. If you have a short username, enter it in **Email or username**. Grind Recall tries the exact username first, then an account provisioned under `grind-recall.test`.
 
 Each device keeps an account-scoped snapshot and pending save. Writes use server versions and idempotent mutation IDs. Concurrent stale saves stop with a conflict notice; export the local version, then explicitly load the server version. That action also keeps a local recovery copy. Backups can be imported through Settings when an intentional replacement is needed. A legacy browser backup is available from the account menu even if an account already has progress.
 
