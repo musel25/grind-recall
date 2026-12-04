@@ -165,6 +165,7 @@ function ReviewSession({
   const morning = awaitingEvening(state, p.id, day);
   const rated = history.some((a) => a.day === day);
   const assessment = p.course === "python-assessments";
+  const beginner = state.settings.curriculum === "grind-75-beginner";
   const labels = ["Again", "Hard", "Good", "Easy"] as const;
   const descriptions = [
     "Needed help or forgot",
@@ -196,15 +197,23 @@ function ReviewSession({
           <Clock3 size={14} />{" "}
           {assessment
             ? `${p.minutes * 2}-minute assessment`
-            : `${duration(p.minutes)} solving estimate`}
+            : beginner
+              ? progress
+                ? `${duration(Math.round(p.minutes * state.settings.reviewMultiplier))} review estimate`
+                : `${duration(p.minutes * 2)} solve + study`
+              : `${duration(p.minutes)} solving estimate`}
         </span>
       </div>
       <p className="session-prompt">
         {assessment
           ? "On Cojudge, work through the levels you unlock. Before you review, recall the validation rules, state changes, and edge cases. Rate the assessment to schedule your next review."
-          : p.course
-            ? "Try the exercise on Cojudge without hints. Explain the Python concepts you used, then rate it Again, Hard, Good, or Easy. Your rating schedules the next review."
-            : "Try it without hints. Explain your approach and its time and space complexity, then rate it Again, Hard, Good, or Easy. Practicing a problem does not retire it from reviews."}
+          : beginner
+            ? p.course
+              ? "Read the Learn example on Cojudge. Run the starter code and change one value to see what happens. If you need help with the exercise, choose Again and try it from scratch at your next review."
+              : "Select Python 3 on LeetCode and keep the function header. Work through a small example. If you need help, choose Again and try it from scratch at your next review."
+            : p.course
+              ? "Try the exercise on Cojudge without hints. Explain the Python concepts you used, then rate it Again, Hard, Good, or Easy. Your rating schedules the next review."
+              : "Try it without hints. Explain your approach and its time and space complexity, then rate it Again, Hard, Good, or Easy. Practicing a problem does not retire it from reviews."}
       </p>
       <a
         className="button primary"

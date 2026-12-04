@@ -95,7 +95,7 @@ export function StudySidebar({
           target="_blank"
           rel="noreferrer"
         >
-          {selected ? `${selected.title} on Cojudge` : "Inspired by Grind 75"}{" "}
+          {selected?.linkLabel ?? "Inspired by Grind 75"}{" "}
           <ArrowUpRight size={13} />
         </a>
       </div>

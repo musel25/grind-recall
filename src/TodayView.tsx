@@ -389,22 +389,22 @@ export function TodayView({
             <CheckCheck size={17} /> Practiced today{" "}
             <span>{plan.todays.length}</span>
           </summary>
-          {plan.todays.map((a) => (
-            <button
-              key={a.id}
-              onClick={() =>
-                setSelected(problems.find((p) => p.id === a.problemId)!)
-              }
-            >
-              <Check size={15} />
-              <span>{problems.find((p) => p.id === a.problemId)?.title}</span>
-              <small>
-                {a.rating === null
-                  ? "Completed"
-                  : ["", "Again", "Hard", "Good", "Easy"][a.rating]}
-              </small>
-            </button>
-          ))}
+          {plan.todays.map((a) => {
+            const problem =
+              active.find((p) => p.id === a.problemId) ??
+              problems.find((p) => p.id === a.problemId)!;
+            return (
+              <button key={a.id} onClick={() => setSelected(problem)}>
+                <Check size={15} />
+                <span>{problem.title}</span>
+                <small>
+                  {a.rating === null
+                    ? "Completed"
+                    : ["", "Again", "Hard", "Good", "Easy"][a.rating]}
+                </small>
+              </button>
+            );
+          })}
         </details>
       )}
       {state.history.length > 0 && (

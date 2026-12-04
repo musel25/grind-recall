@@ -177,7 +177,7 @@ export default function App({
             Remember tomorrow.
           </h1>
           <p>
-            Choose Grind 75, Python Next Steps, or Python Assessments.
+            Choose a study plan. Grind 75 Beginner starts with Python warm-ups.
             <br />
             Each plan uses spaced reviews.
           </p>
@@ -388,7 +388,7 @@ export default function App({
           <span>Consistency over cramming.</span>
           <span>
             {curriculum
-              ? `${curriculum.title} · Cojudge`
+              ? `${curriculum.title} · ${curriculum.source}`
               : "Grind 75 + practiced LeetCode extras"}
           </span>
         </footer>
