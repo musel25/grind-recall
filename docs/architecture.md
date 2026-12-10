@@ -54,7 +54,7 @@ Forecasts clone saved state. They reuse the daily queue and scheduler and assume
 
 Local saves validate the snapshot before persistence. Cloud saves use server versions and mutation IDs. A stale device must not overwrite a newer server version. Conflict recovery retains a local copy before accepting server state. Remote updates wait while an editor is open.
 
-The API belongs to the separate [Timer repository](https://github.com/musel25/timer). Grind is served below `/grind/` and uses same-origin `/api/grind/` routes. The Planner service worker must exclude `/grind/` from its navigation fallback.
+Grind serves its main build from `/` at `grind-recall.musel.dev`. Nginx forwards same-origin `/api/grind/` and `/api/auth/logout` requests to the [Timer backend](https://github.com/musel25/timer), which stores the accounts and progress. The old `/grind/` URL on Timer redirects to the new site. The `/grind/recovery/` build stays on the Timer origin so it can read that browser's previous storage. The Planner service worker excludes these paths from its navigation fallback.
 
 ## Checks
 
@@ -79,6 +79,6 @@ Fixture design follows the [Playwright fixture documentation](https://playwright
 
 ## Deployment Checks
 
-The deploy script rejects local changes. It fetches the configured upstream and requires its commit to match `HEAD`. A local commit, missing upstream, detached checkout, or newer remote commit stops deployment before dependency installation or upload. It runs `npm run check` before creating a release archive.
+The deploy script rejects local changes. It fetches the configured upstream and requires its commit to match `HEAD`. A local commit, missing upstream, detached checkout, or newer remote commit stops deployment before dependency installation or upload. It runs `npm run check` before packaging the main build, recovery build, and nginx configuration. The deploy script checks the site, redirect, recovery build, and account routes. It restores the previous release and nginx configuration if a deployment check fails.
 
 Deployment needs an explicit user request. The live account check creates temporary production accounts and removes those exact accounts over SSH. It is a separate authorized verification action.
