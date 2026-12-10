@@ -54,7 +54,7 @@ test("a new account starts Python Next Steps and keeps the plan on another devic
   try {
     const mobile = await phone.newPage();
     await mobile.goto("./");
-    await mobile.getByLabel("Email", { exact: true }).fill(email);
+    await mobile.getByLabel("Email or username", { exact: true }).fill(email);
     await mobile.getByLabel("Password", { exact: true }).fill(password);
     await mobile.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(

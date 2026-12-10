@@ -5,6 +5,7 @@ import { StudyBreak } from "./StudyBreak";
 import { estimatePlan, applyEstimate } from "./planning";
 import { addDays, planEndDate, todayIn } from "./scheduler";
 import { PlanSummary } from "./PlanSummary";
+import { isStudyCurriculum, studyCurricula } from "./catalog";
 import type { StudyState } from "./types";
 function settingsDraft(settings: StudyState["settings"]) {
   return settings.planMode === "deadline"
@@ -58,6 +59,7 @@ export function Settings({
       </div>
       <form
         className="settings-panel"
+        aria-labelledby="study-plan-heading"
         onSubmit={(e) => {
           e.preventDefault();
           try {
@@ -71,16 +73,35 @@ export function Settings({
                 "Adjust your plan until a completion estimate is available.",
               );
             if (onSave(applyEstimate(s, preview)))
-              setMessage(
-                "Settings saved. Your existing review dates are unchanged.",
-              );
+              setMessage("Settings saved.");
           } catch (err) {
             setMessage((err as Error).message);
           }
         }}
       >
-        <h2>Your study plan</h2>
+        <h2 id="study-plan-heading">Your study plan</h2>
         <div className="settings-grid">
+          <label>
+            Study curriculum
+            <select
+              name="curriculum"
+              value={draft.curriculum ?? ""}
+              onChange={(e) => {
+                const value = e.target.value;
+                setDraft({
+                  ...draft,
+                  curriculum: isStudyCurriculum(value) ? value : undefined,
+                });
+              }}
+            >
+              <option value="">Grind 75</option>
+              {studyCurricula.map(({ id, title }) => (
+                <option key={id} value={id}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Start date
             <input
@@ -255,9 +276,9 @@ export function Settings({
           <strong>Again</strong>.
         </p>
         <p>
-          The default FSRS model targets 90% recall, but this is not a promise
-          about interview performance. We use daily intervals, keep memory
-          history after failures, and show the next review date before you rate.
+          FSRS targets 95% recall in Grind 75 Beginner and 90% in the other
+          plans. Reviews use daily intervals. A failed attempt keeps your
+          earlier review history.
         </p>
         <p>
           New problems fit the time available today, after due reviews. Extra

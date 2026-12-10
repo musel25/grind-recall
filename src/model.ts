@@ -10,12 +10,12 @@ import {
   reviewSlot,
   moveReview,
 } from "./scheduler";
-import type { StudyState } from "./types";
+import type { Curriculum, StudyState } from "./types";
 
 export function initialState(
   day: string,
   importTen = false,
-  curriculum?: "python-next-steps",
+  curriculum?: Curriculum,
 ): StudyState {
   const state: StudyState = {
     version: 1,
@@ -24,7 +24,7 @@ export function initialState(
       ...(curriculum ? { curriculum } : {}),
       startDate: day,
       weeks: 15,
-      hours: 10,
+      hours: curriculum === "grind-75-beginner" ? 7 : 10,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       reviewMultiplier: 1,
     },

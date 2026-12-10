@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Cloud, Repeat2, UserRound } from "lucide-react";
 import App from "./App";
-import { CloudStore, request, type User } from "./cloud";
+import { CloudStore, request, signIn, type User } from "./cloud";
 import { downloadBackup, loadState, STORAGE_KEY } from "./storage";
 
 function BrowserRecoveryLink() {
@@ -87,18 +87,20 @@ export default function Account() {
               setBusy(true);
               setError("");
               const data = new FormData(e.currentTarget);
+              const identifier = String(data.get("email") ?? "").trim();
+              const password = String(data.get("password") ?? "");
               try {
-                const { user } = await request(
-                  register ? "register" : "login",
-                  { email: data.get("email"), password: data.get("password") },
-                );
+                const { user } = register
+                  ? await request("register", { email: identifier, password })
+                  : await signIn(identifier, password);
                 await open(user);
               } catch (e) {
                 const code = (e as Error).message;
                 setError(
                   (
                     {
-                      invalid_credentials: "Email or password is incorrect.",
+                      invalid_credentials:
+                        "Email, username, or password is incorrect.",
                       account_exists:
                         "That email already has an account. Sign in instead.",
                       try_later:
@@ -115,11 +117,14 @@ export default function Account() {
             }}
           >
             <label>
-              Email
+              {register ? "Email" : "Email or username"}
               <input
                 name="email"
-                type="email"
+                type={register ? "email" : "text"}
                 autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
                 required
                 maxLength={254}
               />
