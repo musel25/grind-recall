@@ -73,9 +73,7 @@ export function Settings({
                 "Adjust your plan until a completion estimate is available.",
               );
             if (onSave(applyEstimate(s, preview)))
-              setMessage(
-                "Settings saved. Your existing review dates are unchanged.",
-              );
+              setMessage("Settings saved.");
           } catch (err) {
             setMessage((err as Error).message);
           }
@@ -278,9 +276,9 @@ export function Settings({
           <strong>Again</strong>.
         </p>
         <p>
-          The default FSRS model targets 90% recall, but this is not a promise
-          about interview performance. We use daily intervals, keep memory
-          history after failures, and show the next review date before you rate.
+          FSRS targets 95% recall in Grind 75 Beginner and 90% in the other
+          plans. Reviews use daily intervals. A failed attempt keeps your
+          earlier review history.
         </p>
         <p>
           New problems fit the time available today, after due reviews. Extra
