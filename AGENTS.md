@@ -4,7 +4,8 @@ Use short sentences, active voice, and consistent terms when you communicate wit
 
 ## Start Here
 
-- Read [README.md](README.md) for setup and [docs/architecture.md](docs/architecture.md) for current behavior and module boundaries.
+- For scheduling changes read [the scheduling model](README.md#scheduling-and-the-math) and [architecture](docs/architecture.md) for module boundaries.
+- For setup follow [local development](README.md#run-locally), then the development workflow below. Use the browser and Python study pack sections for those tasks.
 - Inspect `git status` before editing. Preserve unrelated edits, notebooks, and generated user files. Stage explicit paths.
 - Use Node from `.nvmrc` and `npm ci`. Use the committed lockfile.
 - Use a feature branch for changes. Do not change branches if this would overwrite user work.
